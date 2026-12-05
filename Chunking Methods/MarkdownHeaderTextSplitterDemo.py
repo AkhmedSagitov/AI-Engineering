@@ -1,6 +1,3 @@
-# pip install langchain
-# pip install langchain-text-splitter
-
 from langchain_text_splitters import (
     MarkdownHeaderTextSplitter
 )
