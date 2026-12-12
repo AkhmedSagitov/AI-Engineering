@@ -1,8 +1,6 @@
-#pip install langchain_anthropic
 
 from langchain_anthropic import ChatAnthropic
-from langchain_classic.chains import ConversationChain
-from langchain_classic.memory import ConversationBufferMemory
+from langchain_core.prompts import ChatPromptTemplate
 from dotenv import load_dotenv
 import os
 
@@ -12,26 +10,31 @@ load_dotenv()
 # Get API key
 api_key = os.getenv("API_KEY")
 
-# Check API key
 if not api_key:
     raise ValueError("API_KEY not found. Check your .env file!")
 
+# Initialize Claude
 llm = ChatAnthropic(
-    model="claude-sonnet-5-5",
-    anthropic_api_key=api_key
+    model="claude-sonnet-4-5",
+    anthropic_api_key=api_key,
+    temperature=0.7
 )
 
-# Memory to LLM
-memory= ConversationBufferMemory()
+# Create prompt template
+chat_prompt_template = ChatPromptTemplate.from_messages([
+    ("human", "Make up a funny company name for a company that produces {product}")
+])
 
-conversation=ConversationChain(memory=memory, 
-                  llm=llm,
-                  verbose=True)
+# Create chain
+chain = chat_prompt_template | llm
 
-print(conversation.predict(input="Hi, my name is Axmed"))
+# Define topic
+topic = "Dance"
 
-print(conversation.predict(input="I'm doing well! Just having a conversation with an AI."))
+# Invoke chain
+response = chain.invoke({"product": topic})
 
-print(conversation.predict(input="what is AI?"))
-
-print(conversation.predict(input="what is my name?"))
+# Print result
+print("\n\033[1m Make up a funny company name for the topic " + topic)
+print("-" * 50)
+print('\033[0m' + response.content)
